@@ -2,6 +2,9 @@
 
 **A voice-enabled relational database assistant | Google Colab + Gemini + ElevenLabs + Neon PostgreSQL**
 
+> [!TIP]
+> **Want to try it?** Follow the short [setup guide](SETUP_GUIDE.md) to set it up and run it yourself.
+
 An educational prototype for exploring relational databases, AI-assisted query planning, and voice interfaces. Ask a question in natural language, retrieve real data across related PostgreSQL tables, or propose a database change using your voice. The notebook displays the SQL, results, conversation and approval controls.
 
 **Documentation:** public, account-independent setup guide (December 2026)  
