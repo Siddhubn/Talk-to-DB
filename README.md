@@ -1,6 +1,6 @@
 # The Talking Database
 
-**Live site:** https://siddhubn.github.io/Talk-to-DB/
+**More Clarity at :** https://siddhubn.github.io/Talk-to-DB/
 
 **A voice-enabled relational database assistant | Google Colab + Gemini + ElevenLabs + Neon PostgreSQL**
 
