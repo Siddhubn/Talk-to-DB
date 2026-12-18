@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Talking Database — Ask a demo database in text or by voice</title>
+  <meta name="description" content="A Colab notebook that turns a question into SQL with Gemini, runs it on a Neon PostgreSQL demo, and can speak the result through ElevenLabs.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Talk-to-DB/">
+  <meta property="og:title" content="The Talking Database">
+  <meta property="og:description" content="A Colab notebook that turns a question into SQL with Gemini, runs it on a Neon PostgreSQL demo, and can speak the result through ElevenLabs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Talk-to-DB/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">The Talking Database</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · Google Colab</p>
+          <h1 id="content" tabindex="-1">The Talking Database</h1>
+          <p class="tagline">Ask a question in the Colab dashboard. Gemini plans the SQL, PostgreSQL runs it, and you approve any student change.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>Colab</li>
+            <li>Gemini</li>
+            <li>ElevenLabs</li>
+            <li>Neon</li>
+            <li>psycopg</li>
+            <li>SQLGlot</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Talk-to-DB">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="24" y="28" width="112" height="104" stroke="#ffffff" stroke-width="3"/>
+            <path d="M24 54h112M24 80h112M24 106h112" stroke="#ffffff" stroke-width="3"/>
+            <path d="M68 28v104" stroke="#e10600" stroke-width="3"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Schema</dt>
+              <dd>demo, seven tables</dd>
+            </div>
+            <div>
+              <dt>Seed</dt>
+              <dd>201 fictional rows</dd>
+            </div>
+            <div>
+              <dt>Writes</dt>
+              <dd>students only, after approval</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>The Talking Database is a Google Colab notebook, <code>The_Talking_Database.ipynb</code>. You type a question, or you speak to an ElevenLabs agent. Gemini returns a JSON plan. Python checks that plan, then Psycopg runs it on a Neon database named <code>talkingdb</code>.</p>
+          <p>A read must be one <code>SELECT</code> on the seven tables in schema <code>demo</code>. SQLGlot rejects other statements, CTEs, <code>UNION</code>, and functions outside an allow list. The dashboard shows up to 50 rows. The voice tool receives at most 8.</p>
+          <p>A write is one fixed student change: insert, update, delete one row, or delete every student. Nothing is saved until you click <strong>Approve exact change</strong>. That approval lasts 90 seconds. <strong>Cancel</strong> leaves the database unchanged. A spoken yes is not enough. The SQL uses <code>%s</code> placeholders, including <code>INSERT INTO demo.students(usn,name,department_id,semester) VALUES (%s,%s,%s,%s) RETURNING *</code>.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Typed question</h3>
+            <p><strong>Run typed question</strong> calls the Colab callback <code>talkingdb.ask</code>. That path uses Gemini and Neon. It does not start an ElevenLabs session.</p>
+          </article>
+          <article class="card">
+            <h3>Voice</h3>
+            <p><strong>Start voice</strong> checks the microphone, then loads <code>@elevenlabs/client</code> from esm.sh. The agent calls the client tool <code>talkingdb_query</code>. The browser only receives a short-lived signed URL.</p>
+          </article>
+          <article class="card">
+            <h3>Seven tables</h3>
+            <p><code>demo.departments</code>, <code>faculty</code>, <code>students</code>, <code>courses</code>, <code>enrollments</code>, <code>companies</code>, and <code>applications</code>. A fresh seed is 4, 8, 32, 8, 64, 5, and 80 rows.</p>
+          </article>
+          <article class="card">
+            <h3>Student writes</h3>
+            <p>The notebook can change <code>demo.students</code> only. The other six tables are read-only in this notebook. USNs stay text, so <code>001</code> is not the number 1.</p>
+          </article>
+          <article class="card">
+            <h3>SQL checks</h3>
+            <p>The smoke-test cell rejects <code>DELETE FROM demo.students</code>, a <code>pg_catalog</code> read, two statements in one string, and <code>pg_sleep</code>. Reads run in a read-only transaction with a 5-second statement timeout.</p>
+          </article>
+          <article class="card">
+            <h3>Caps in the notebook</h3>
+            <p>Gemini plans stop at 45 per runtime. Voice starts stop at 2 per runtime. The dashboard stops a connected call after 165 seconds. Questions longer than 1,200 characters are refused.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run this in your own Colab account, on your own Neon project and your own ElevenLabs agent. The repository does not host the database or the voice session. The notebook tells you to use the fictional seed, not a production database.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>A typed question</h3>
+            <p>Count students, join Rahul's courses to faculty and marks, or group rows. README section 8 lists those reads. They spend a Gemini request and do not spend an ElevenLabs call.</p>
+          </article>
+          <article class="card">
+            <h3>A short voice session</h3>
+            <p>After typed mode works, click <strong>Start voice</strong>, allow the microphone, ask one question, and click <strong>Stop voice</strong>. The agent is meant to cap a call at 180 seconds, with a 30-second silence disconnect.</p>
+          </article>
+          <article class="card">
+            <h3>A student row you can see</h3>
+            <p>README section 8.2 uses USN <code>099</code> for insert, update, and delete. Each step waits for <strong>Approve exact change</strong>. A duplicate USN returns SQLSTATE <code>23505</code>.</p>
+          </article>
+          <article class="card">
+            <h3>A refused unsafe query</h3>
+            <p>Cell 5 of the notebook runs four strings that must raise <code>ValueError</code>. If one is accepted, the cell raises <code>AssertionError</code> and prints nothing about the guards passing.</p>
+          </article>
+        </div>
+        <p class="prose">The counts above are the initial seed. An approved write changes them, and running the notebook again does not reseed the database. Rahul's two rows on a fresh seed are Databases / Anita Rao / 70 and Algorithms / Vikram Shah / 77, both in Computer Science.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <p>There is no local server in this repo. <code>SETUP_GUIDE.md</code> says no local install, Docker, GPU, or separate host. You upload the notebook to Google Colab and use a standard CPU runtime. Chrome is the browser the README recommends when you turn voice on.</p>
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>A Google account that can open <a href="https://colab.research.google.com/">Google Colab</a> and <a href="https://aistudio.google.com/">Google AI Studio</a>.</li>
+            <li><code>The_Talking_Database.ipynb</code> from this repository.</li>
+            <li>Your own Neon project, database <code>talkingdb</code>, schema <code>demo</code>, and the seven tables. <code>SETUP_GUIDE.md</code> is the short path. README section 11 is the manual SQL and agent prompt.</li>
+            <li>An ElevenLabs free-tier account, a private agent, and a restricted API key. Voice also needs at least 2,000 remaining subscription credits. Typed mode does not place a call, but the notebook still loads the ElevenLabs secret at startup.</li>
+            <li>A microphone and speakers or headphones if you use voice.</li>
+          </ul>
+          <p>In Colab, choose <strong>File → Upload notebook</strong> and select <code>The_Talking_Database.ipynb</code>. Under <strong>Runtime → Change runtime type</strong>, keep a normal Python runtime with no hardware accelerator. Add the five secrets below, turn <strong>Notebook access</strong> on for each, then choose <strong>Runtime → Run all</strong>.</p>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Dependencies in the first code cell</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy the notebook install line">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">%pip -q install "psycopg[binary]&gt;=3.2,&lt;4" "sqlglot&gt;=26,&lt;31" "requests&gt;=2.32,&lt;3"</code></pre>
+        </div>
+        <p>That line is already in <code>The_Talking_Database.ipynb</code>. <strong>Run all</strong> executes it. The repo has no <code>requirements.txt</code> and no <code>python app.py</code> command.</p>
+
+        <h3>Colab secrets</h3>
+        <p>There is no <code>.env</code> file. The notebook reads Colab Secrets through <code>google.colab.userdata</code>. All five names are required. <code>get_secret</code> raises if a name is missing, because none of these calls pass a default. Names only, no values:</p>
+        <dl class="env-list">
+          <div>
+            <dt>DATABASE_URL</dt>
+            <dd>Required. Full PostgreSQL URI. The host must end in <code>.neon.tech</code> and the path must be <code>/talkingdb</code>.</dd>
+          </div>
+          <div>
+            <dt>GEMINI_API_KEY</dt>
+            <dd>Required. Sent as the <code>x-goog-api-key</code> header. README section 5.1 says a <code>GOOGLE_API_KEY</code> environment variable does not satisfy this notebook.</dd>
+          </div>
+          <div>
+            <dt>GEMINI_MODEL</dt>
+            <dd>Required. A model id matching <code>gemini-[a-z0-9.-]+</code>, with no <code>models/</code> prefix. The notebook does not choose one for you. README section 5.2 says to try <code>gemini-3.5-flash-lite</code> when that model is available on your project.</dd>
+          </div>
+          <div>
+            <dt>ELEVENLABS_API_KEY</dt>
+            <dd>Required. Restricted user key. The voice check calls the subscription, agent, and signed-URL endpoints with header <code>xi-api-key</code>.</dd>
+          </div>
+          <div>
+            <dt>ELEVENLABS_AGENT_ID</dt>
+            <dd>Required. Must match <code>agent_</code> plus letters and digits. The notebook has no built-in agent id.</dd>
+          </div>
+        </dl>
+        <p>The first three values are credentials. <code>GEMINI_MODEL</code> and <code>ELEVENLABS_AGENT_ID</code> are identifiers. The notebook still requires all five before typed mode, because cell 2 loads them together.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Smoke-test query in cell 5</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-smoke" aria-label="Copy the smoke-test query">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-smoke">SELECT s.name,d.name AS department,c.title,f.name AS faculty,e.marks FROM demo.students s JOIN demo.departments d ON d.id=s.department_id JOIN demo.enrollments e ON e.usn=s.usn JOIN demo.courses c ON c.id=e.course_id JOIN demo.faculty f ON f.id=c.faculty_id WHERE s.usn='001'</code></pre>
+        </div>
+        <p>Cell 5 runs that query with no Gemini call and no write. On the original seed the two rows are Rahul, Computer Science, Databases, Anita Rao, 70 and Rahul, Computer Science, Algorithms, Vikram Shah, 77.</p>
+        <p>After <strong>Run all</strong>, look for these lines from the notebook:</p>
+        <ul class="plain-list">
+          <li><code>Secrets loaded (not displayed).</code></li>
+          <li><code>{'applications': 80, 'companies': 5, 'courses': 8, 'departments': 4, 'enrollments': 64, 'faculty': 8, 'students': 32}</code> on a fresh seed</li>
+          <li><code>Read-only guard tests passed.</code></li>
+          <li><code>Callbacks ready. Run dashboard cell next.</code></li>
+          <li>Dashboard status <code>Text mode ready</code></li>
+        </ul>
+        <p>In the text box, ask <code>How many students are in the database?</code> A fresh seed returns 32. Then try voice only if that typed question worked.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Google Colab</strong>
+            <p>Standard CPU runtime. The code cell headed <code># 6. Register callbacks and budget checks</code> registers <code>talkingdb.ask</code>, <code>talkingdb.approve</code>, and <code>talkingdb.voice</code>. The code cell headed <code># 7. Dashboard</code> draws the dashboard in the notebook output. There is no separate web server.</p>
+          </li>
+          <li>
+            <strong>psycopg 3</strong>
+            <p>The install pin is <code>psycopg[binary]&gt;=3.2,&lt;4</code>. <code>connect</code> uses <code>connect_timeout=8</code> and <code>dict_row</code>. Writes pass parameters separately from the SQL string.</p>
+          </li>
+          <li>
+            <strong>SQLGlot</strong>
+            <p>The install pin is <code>sqlglot&gt;=26,&lt;31</code>. <code>validate_select</code> parses with <code>read='postgres'</code> and keeps one <code>SELECT</code> on schema <code>demo</code>.</p>
+          </li>
+          <li>
+            <strong>requests</strong>
+            <p>The install pin is <code>requests&gt;=2.32,&lt;3</code>. It POSTs to the Gemini <code>generateContent</code> URL and GETs the three ElevenLabs endpoints used by <code>voice_url</code>.</p>
+          </li>
+          <li>
+            <strong>Gemini Developer API</strong>
+            <p>JSON mode, temperature 0, <code>maxOutputTokens</code> 600, timeout 16 seconds. The model id comes from <code>GEMINI_MODEL</code>. The header is <code>x-goog-api-key</code>.</p>
+          </li>
+          <li>
+            <strong>ElevenLabs Agents</strong>
+            <p>Subscription, agent, and <code>get-signed-url</code> checks, each with an 8-second timeout. The dashboard imports <code>https://esm.sh/@elevenlabs/client</code> and starts a WebSocket session. The tool name is <code>talkingdb_query</code>, with a required string <code>question</code>.</p>
+          </li>
+          <li>
+            <strong>Neon PostgreSQL</strong>
+            <p>Database <code>talkingdb</code>, schema <code>demo</code>. Departments in the seed are CSE, DS, ECE, and ME. The README's manual script creates the tables, foreign keys, and the 201 rows.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already visible in the notebook and the README, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Make the planner prompt list the same functions as <code>ALLOWED_FUNCTIONS</code>, or drop the extra names from that set. The prompt allows count, sum, avg, min, max, round, lower, upper, and coalesce. The set also includes <code>ABS</code>, <code>LENGTH</code>, <code>TRIM</code>, <code>CAST</code>, <code>EXTRACT</code>, <code>NULLIF</code>, <code>SUBSTRING</code>, <code>CONCAT</code>, <code>DENSE_RANK</code>, <code>RANK</code>, <code>ROW_NUMBER</code>, <code>FLOOR</code>, <code>CEIL</code>, <code>CASE</code>, <code>IF</code>, <code>GREATEST</code>, and <code>LEAST</code>.</li>
+          <li>The <code>thinkingBudget: 0</code> setting runs only when <code>GEMINI_MODEL</code> starts with <code>gemini-2.5-flash-lite</code>. README section 5.2 points at <code>gemini-3.5-flash-lite</code> first, so that branch does not run for the recommended id. README section 9.1 says thinking behavior can make a plan fail the 16-second limit.</li>
+          <li>Seeded students cannot be deleted while enrollments or applications still point at them. The README schema uses <code>ON DELETE RESTRICT</code>, and the notebook has no operation that removes those rows. The notebook intro says that cleanup is not exposed.</li>
+          <li>Cell 2 checks the database path <code>/talkingdb</code> and a <code>.neon.tech</code> host. It does not check which Neon project or which role is in the URI. README section 10.2 says the demo connects as the owner role, and that the Python checks are not a narrower database grant.</li>
+          <li>Voice exists only inside the Colab output. README section 9.4 says a separate voice page is not in the notebook. The dashboard imports <code>https://esm.sh/@elevenlabs/client</code> with no version, and the closing markdown cell says to check the SDK docs if that API changes. If the iframe blocks the microphone, typed mode is the path the notebook gives you.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
